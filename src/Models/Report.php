@@ -27,7 +27,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $description
  * @property ReportFormat $format
  * @property array<string, mixed> $definition
- * @property int|null $owner_id
+ * @property int|string|null $owner_id
  * @property Carbon|null $last_run_at
  */
 class Report extends Model

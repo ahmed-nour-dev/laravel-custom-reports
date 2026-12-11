@@ -26,8 +26,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $category
  * @property ReportTypeStatus $status
  * @property string $primary_source
- * @property int|null $created_by
- * @property int|null $updated_by
+ * @property int|string|null $created_by
+ * @property int|string|null $updated_by
  * @property Carbon|null $deployed_at
  * @property bool $auto_add_fields
  * @property list<string>|null $known_fields primary-object field names as of the last auto-add sync

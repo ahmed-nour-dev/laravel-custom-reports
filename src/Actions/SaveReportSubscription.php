@@ -25,8 +25,8 @@ final readonly class SaveReportSubscription
     public const int MAX_RECIPIENTS = 50;
 
     /**
-     * @param  list<int>  $roleIds
-     * @param  list<int>  $userIds
+     * @param  list<int|string>  $roleIds
+     * @param  list<int|string>  $userIds
      */
     public function handle(Report $report, SubscriptionFrequency $frequency, ?int $day, string $time, array $roleIds, array $userIds, Authenticatable $actor): ReportSubscription
     {

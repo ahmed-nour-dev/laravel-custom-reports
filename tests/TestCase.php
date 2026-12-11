@@ -7,6 +7,7 @@ namespace AhmedNour\CustomReports\Tests;
 use AhmedNour\CustomReports\CustomReportsServiceProvider;
 use AhmedNour\CustomReports\Tests\Fixtures\CustomersSource;
 use AhmedNour\CustomReports\Tests\Fixtures\OrdersSource;
+use AhmedNour\CustomReports\Tests\Fixtures\TestKeys;
 use AhmedNour\CustomReports\Tests\Fixtures\User;
 use Barryvdh\DomPDF\ServiceProvider as DomPdfServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -43,6 +44,8 @@ abstract class TestCase extends Orchestra
         ]);
         $app['config']->set('custom-reports.sources', [CustomersSource::class, OrdersSource::class]);
         $app['config']->set('custom-reports.user_model', User::class);
+        $app['config']->set('custom-reports.user_key_type', TestKeys::type());
+        $app['config']->set('custom-reports.audience_key_type', TestKeys::type());
     }
 
     protected function defineDatabaseMigrations(): void

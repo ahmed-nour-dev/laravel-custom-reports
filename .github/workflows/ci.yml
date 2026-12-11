@@ -11,13 +11,14 @@ concurrency:
 
 jobs:
   tests:
-    name: Laravel ${{ matrix.laravel }} · PHP ${{ matrix.php }} · ${{ matrix.db.name }}
+    name: Laravel ${{ matrix.laravel }} · PHP ${{ matrix.php }} · ${{ matrix.db.name }}${{ matrix.keys == 'uuid' && ' · UUID keys' || '' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         laravel: ['10', '11', '12', '13']
         php: ['8.3', '8.4', '8.5']
+        keys: ['int']
         db:
           - { name: 'MySQL 8.4', image: 'mysql:8.4', connection: mysql }
         exclude:
@@ -29,6 +30,11 @@ jobs:
           - laravel: '13'
             php: '8.5'
             db: { name: 'MariaDB 11.4', image: 'mariadb:11.4', connection: mariadb }
+          # The whole suite again with UUID user and group ids (user_key_type / audience_key_type).
+          - laravel: '13'
+            php: '8.5'
+            db: { name: 'MySQL 8.4', image: 'mysql:8.4', connection: mysql }
+            keys: uuid
 
     services:
       database:
@@ -53,6 +59,7 @@ jobs:
       DB_DATABASE: custom_reports_testing
       DB_USERNAME: root
       DB_PASSWORD: password
+      CUSTOM_REPORTS_TEST_KEYS: ${{ matrix.keys }}
 
     steps:
       - uses: actions/checkout@v4

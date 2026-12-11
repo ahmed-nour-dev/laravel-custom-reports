@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * It never stores numbers: the widget runs the report as that user.
  *
  * @property int $id
- * @property int $user_id
+ * @property int|string $user_id
  * @property int $report_id
  * @property int $position
  */

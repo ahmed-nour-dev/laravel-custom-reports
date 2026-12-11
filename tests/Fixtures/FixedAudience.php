@@ -12,7 +12,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 final readonly class FixedAudience implements ReportAudience
 {
     /**
-     * @param  array<int, list<int>>  $departments
+     * @param  array<int|string, list<int|string>>  $departments
      */
     public function __construct(private array $departments) {}
 
