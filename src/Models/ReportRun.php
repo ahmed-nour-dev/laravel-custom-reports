@@ -22,7 +22,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $report_id
  * @property int $report_type_id
  * @property int|null $report_subscription_id set when a scheduled send queued it
- * @property int $viewer_id
+ * @property int|string $viewer_id
  * @property ReportRunKind $kind
  * @property ReportFormat $format
  * @property array<string, mixed> $definition

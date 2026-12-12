@@ -6,6 +6,21 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-12
+
+Upgrading from 0.2.x needs no code changes for apps on integer user ids (the default).
+
+### Added
+
+- Support for apps whose users and audience groups have UUID or ULID keys. Set `custom-reports.user_key_type` and `custom-reports.audience_key_type` to `uuid` or `ulid` (env `REPORTS_CUSTOM_USER_KEY_TYPE`, `REPORTS_CUSTOM_AUDIENCE_KEY_TYPE`) before running the migrations: every user column (owners, viewers, authors, pins) and `report_folder_shares.role_id` then get that type.
+  - `Support\Users::id()` returns `int|string`, and the new `Users::is($storedId, $user)` compares a stored id with a user whatever the key type. `ReportAudience` and `SaveReportSubscription` take `list<int|string>` ids.
+  - CI runs the whole suite a second time with UUID keys.
+- `Contracts\ReportPdfRenderer`: how an export becomes PDF bytes, bound with `bindIf` to the dompdf default (`Services\DomPdfRenderer`). Bind your own to use another engine, for example one that shapes Arabic and lays out right-to-left, which dompdf cannot. `ReportPdfExporter` (now `readonly`, constructed by the container) renders through it, for both direct and background exports.
+
+### Fixed
+
+- With non-integer user ids, `Users::id()` cast them to `0`, so owners, viewers and pins were wrong (every report looked owned by everyone or no one).
+
 ## [0.2.1] - 2026-11-09
 
 Upgrading from 0.2.0 needs no code changes.
@@ -95,7 +110,8 @@ Laravel 13 package (PHP 8.3+, MySQL 8 or MariaDB).
 - **Guardrails**: statement time limits on MySQL and MariaDB, and configurable caps on columns, filters, matrix cells, detail rows and export rows.
 - `ReportException`, the base of every engine failure, with an HTTP status, a stable error code and context.
 
-[Unreleased]: https://github.com/ahmed-nour-dev/laravel-custom-reports/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/ahmed-nour-dev/laravel-custom-reports/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/ahmed-nour-dev/laravel-custom-reports/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/ahmed-nour-dev/laravel-custom-reports/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/ahmed-nour-dev/laravel-custom-reports/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/ahmed-nour-dev/laravel-custom-reports/compare/v0.1.0...v0.1.1

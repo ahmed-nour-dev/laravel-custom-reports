@@ -28,7 +28,7 @@ final class ReportAccess
 {
     public const string OWNER = 'owner';
 
-    /** @var array<int, array<int, string>> user id => folder id => access, per request */
+    /** @var array<int|string, array<int, string>> user id => folder id => access, per request */
     private array $folderAccess = [];
 
     public function __construct(
@@ -39,7 +39,7 @@ final class ReportAccess
     /** 'owner' | 'edit' | 'view' | null */
     public function forReport(Report $report, Authenticatable $user): ?string
     {
-        if ($report->owner_id === Users::id($user)) {
+        if (Users::is($report->owner_id, $user)) {
             return self::OWNER;
         }
 
@@ -53,7 +53,7 @@ final class ReportAccess
     /** 'owner' | 'edit' | 'view' | null */
     public function forFolder(ReportFolder $folder, Authenticatable $user): ?string
     {
-        if ($folder->owner_id === Users::id($user)) {
+        if (Users::is($folder->owner_id, $user)) {
             return self::OWNER;
         }
 
@@ -103,7 +103,7 @@ final class ReportAccess
     {
         $this->assertCanOpenFolder($folder, $user);
 
-        if ($folder->owner_id !== Users::id($user) && ! $this->permissions->canManageReportTypes($user)) {
+        if (! Users::is($folder->owner_id, $user) && ! $this->permissions->canManageReportTypes($user)) {
             throw ReportAccessDenied::notOwner((string) $folder->code);
         }
     }

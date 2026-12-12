@@ -7,9 +7,11 @@ namespace AhmedNour\CustomReports;
 use AhmedNour\CustomReports\Builder\Registry\ReportableSource;
 use AhmedNour\CustomReports\Builder\Registry\SourceRegistry;
 use AhmedNour\CustomReports\Contracts\ReportAudience;
+use AhmedNour\CustomReports\Contracts\ReportPdfRenderer;
 use AhmedNour\CustomReports\Contracts\ReportPermissions;
 use AhmedNour\CustomReports\Contracts\ReportVisibility;
 use AhmedNour\CustomReports\Contracts\RunsSavedReport;
+use AhmedNour\CustomReports\Services\DomPdfRenderer;
 use AhmedNour\CustomReports\Support\DashboardCharts;
 use AhmedNour\CustomReports\Support\Defaults\GatePermissions;
 use AhmedNour\CustomReports\Support\Defaults\ListedUsersAudience;
@@ -43,6 +45,7 @@ final class CustomReportsServiceProvider extends ServiceProvider
         $this->app->bindIf(ReportPermissions::class, GatePermissions::class);
         $this->app->bindIf(ReportAudience::class, ListedUsersAudience::class);
         $this->app->bindIf(RunsSavedReport::class, DashboardCharts::class);
+        $this->app->bindIf(ReportPdfRenderer::class, DomPdfRenderer::class);
     }
 
     public function boot(): void

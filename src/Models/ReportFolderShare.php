@@ -12,7 +12,7 @@ use LogicException;
 /**
  * @property int $id
  * @property int $report_folder_id
- * @property int $role_id
+ * @property int|string $role_id
  * @property FolderAccess $access
  */
 class ReportFolderShare extends Model

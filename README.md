@@ -228,6 +228,7 @@ Bind your own implementations in a service provider. Your bindings replace the d
 | `Contracts\ReportVisibility` | which records a viewer sees (`seesAll`, `constrain`), and whether "mine / my team" exist (`hasOwner`, `constrainToOwner`) | `OpenVisibility`: everything is visible and nothing has an owner, so only "all" is offered |
 | `Contracts\ReportPermissions` | who manages report types, and who can export | `GatePermissions`: the Gate abilities in `custom-reports.abilities` (`manage-report-types`, `export-reports`) |
 | `Contracts\ReportAudience` | the groups a user belongs to (folder sharing), and who a schedule is sent to | `ListedUsersAudience`: no groups; schedules go only to the listed users |
+| `Contracts\ReportPdfRenderer` | how an export becomes PDF bytes | `DomPdfRenderer`: the `custom-reports::export-pdf` view through dompdf (no Arabic shaping or right-to-left layout; bind an mPDF-based renderer for those) |
 | `Contracts\RunsSavedReport` | a viewer's pinned report charts, for a dashboard | `DashboardCharts` |
 
 ```php
@@ -316,7 +317,7 @@ Both are blank-safe: division by zero gives a blank, not an error.
 - **`RunCustomReportJob`** runs on the `reports` queue with the longer `background_max_execution_ms` limit and writes `report-runs/{code}.{ext}` to the configured disk.
 - **`ReportRunFinished`** notifies the viewer whether the run worked or not (database and broadcast, plus mail for a finished scheduled send), linking to `run_link`. It is queued on `custom-reports.queue`, like the run.
 - **`ReportRunAccess`** guards status checks and downloads.
-- **Exports** (`ExportCustomReport`, `ExportJoinedReport`) return an `ExportResult`. Streamed CSV cells are escaped against formula injection. `ReportPdfExporter` renders the PDF; publish the `custom-reports::export-pdf` view with `--tag=custom-reports-views` to restyle it.
+- **Exports** (`ExportCustomReport`, `ExportJoinedReport`) return an `ExportResult`. Streamed CSV cells are escaped against formula injection. `ReportPdfExporter` renders the PDF through the bound `ReportPdfRenderer`; publish the `custom-reports::export-pdf` view with `--tag=custom-reports-views` to restyle it.
 - **Schedules**: `SaveReportSubscription` sets a daily, weekly or monthly send at a time, to groups and users. Each recipient gets their own fresh run, with their own visibility, and
 an email linking to it (rows never go in the email). Recipients who can't open the report are
 skipped, and a tabular report goes out as a CSV export, only to recipients allowed to export.
@@ -368,7 +369,9 @@ Resolve them from the container (`app(SaveReport::class)`) or inject them.
   - `sources`: the reportable sources
   - `user_model`: the users who own, run and receive reports; any Authenticatable model. Defaults to the auth provider's model.
   - `users_table`: the table the migrations' foreign keys point at
+  - `user_key_type`: that model's primary key, `int` (default), `uuid` or `ulid`. It sets the type of every user column the migrations create and how the engine compares ids, so set it **before** running the migrations.
   - `audience_model`: the model `report_folder_shares.role_id` points at, for display only. The ids come from `ReportAudience`.
+  - `audience_key_type`: the audience groups' ids, `int` (default), `uuid` or `ulid` (the type of `report_folder_shares.role_id`).
 - **Rules and wiring**
   - `abilities`: the Gate abilities the default permissions check
   - `migrations`: set it to `false` if you publish the migrations (`--tag=custom-reports-migrations`) or already have the tables

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 final readonly class ShareReportFolder
 {
     /**
-     * @param  list<array{group: int, access: FolderAccess}>  $shares
+     * @param  list<array{group: int|string, access: FolderAccess}>  $shares
      */
     public function handle(ReportFolder $folder, array $shares): ReportFolder
     {

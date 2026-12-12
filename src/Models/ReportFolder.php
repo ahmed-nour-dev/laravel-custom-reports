@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $id
  * @property string|null $code
  * @property string $name
- * @property int|null $owner_id
+ * @property int|string|null $owner_id
  */
 class ReportFolder extends Model
 {

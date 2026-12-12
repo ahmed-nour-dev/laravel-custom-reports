@@ -27,9 +27,16 @@ return [
     // The table that model lives in, for the migrations' foreign keys.
     'users_table' => 'users',
 
+    // That model's primary key: 'int' (auto-increment), 'uuid' or 'ulid'. Sets the type of
+    // every user column the migrations create (owner, viewer, author, pin) and how ids compare.
+    'user_key_type' => env('REPORTS_CUSTOM_USER_KEY_TYPE', 'int'),
+
     // The groups folders are shared with (report_folder_shares.role_id), e.g. a Role model.
     // Null: folders are not shared with groups.
     'audience_model' => null,
+
+    // The audience groups' ids (report_folder_shares.role_id): 'int', 'uuid' or 'ulid'.
+    'audience_key_type' => env('REPORTS_CUSTOM_AUDIENCE_KEY_TYPE', 'int'),
 
     // Gate abilities the default ReportPermissions checks.
     'abilities' => [

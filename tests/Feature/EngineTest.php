@@ -29,6 +29,7 @@ use AhmedNour\CustomReports\Tests\Fixtures\Customer;
 use AhmedNour\CustomReports\Tests\Fixtures\FixedAudience;
 use AhmedNour\CustomReports\Tests\Fixtures\Order;
 use AhmedNour\CustomReports\Tests\Fixtures\OwnerVisibility;
+use AhmedNour\CustomReports\Tests\Fixtures\TestKeys;
 use AhmedNour\CustomReports\Tests\Fixtures\User;
 use AhmedNour\CustomReports\Tests\TestCase;
 use Illuminate\Support\Facades\Gate;
@@ -117,9 +118,9 @@ final class EngineTest extends TestCase
 
     public function test_folders_are_shared_with_the_app_s_groups(): void
     {
-        $this->app->instance(ReportAudience::class, new FixedAudience([$this->alice->id => [7]]));
+        $this->app->instance(ReportAudience::class, new FixedAudience([$this->alice->id => [TestKeys::group(7)]]));
         $folder = app(CreateReportFolder::class)->handle('Sales', $this->manager);
-        app(ShareReportFolder::class)->handle($folder, [['group' => 7, 'access' => FolderAccess::VIEW]]);
+        app(ShareReportFolder::class)->handle($folder, [['group' => TestKeys::group(7), 'access' => FolderAccess::VIEW]]);
 
         $access = app(ReportAccess::class);
         $this->assertSame('view', $access->forFolder($folder, $this->alice));

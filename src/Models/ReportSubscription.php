@@ -19,12 +19,12 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string|null $code
  * @property int $report_id
- * @property int|null $owner_id
+ * @property int|string|null $owner_id
  * @property SubscriptionFrequency $frequency
  * @property int|null $day
  * @property string $time
- * @property list<int> $role_ids
- * @property list<int> $user_ids
+ * @property list<int|string> $role_ids
+ * @property list<int|string> $user_ids
  * @property Carbon|null $next_run_at
  * @property Carbon|null $last_run_at
  */

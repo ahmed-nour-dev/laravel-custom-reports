@@ -144,7 +144,7 @@ final class SendDueReportSubscriptionsTest extends TestCase
     {
         return new readonly class($failing->id) implements ReportAudience
         {
-            public function __construct(private int $failingId) {}
+            public function __construct(private int|string $failingId) {}
 
             public function groupIdsOf(Authenticatable $user): array
             {

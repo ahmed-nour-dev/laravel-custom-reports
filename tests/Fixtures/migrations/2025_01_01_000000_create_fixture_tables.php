@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use AhmedNour\CustomReports\Tests\Fixtures\TestKeys;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -12,7 +13,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->id();
+            TestKeys::uuid() ? $table->uuid('id')->primary() : $table->id();
             $table->string('name');
             $table->string('email')->unique();
             $table->string('password')->nullable();
@@ -25,7 +26,7 @@ return new class extends Migration
             $table->string('code')->unique();
             $table->string('name');
             $table->string('region')->nullable();
-            $table->foreignId('owner_id')->nullable()->constrained('users');
+            (TestKeys::uuid() ? $table->foreignUuid('owner_id') : $table->foreignId('owner_id'))->nullable()->constrained('users');
             $table->timestamps();
         });
 

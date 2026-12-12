@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
+use AhmedNour\CustomReports\Support\Users;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Schema\ColumnDefinition;
+use Illuminate\Database\Schema\ForeignIdColumnDefinition;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -21,7 +24,19 @@ return new class extends Migration
     {
         $users = (string) config('custom-reports.users_table', 'users');
 
-        Schema::create('report_types', function (Blueprint $table) use ($users) {
+        // User and audience-group ids are integers, UUIDs or ULIDs (custom-reports.*_key_type).
+        $userColumn = static fn (Blueprint $table, string $column): ForeignIdColumnDefinition => match (Users::keyType()) {
+            'uuid' => $table->foreignUuid($column),
+            'ulid' => $table->foreignUlid($column),
+            default => $table->foreignId($column),
+        };
+        $groupColumn = static fn (Blueprint $table, string $column): ColumnDefinition => match (Users::audienceKeyType()) {
+            'uuid' => $table->uuid($column),
+            'ulid' => $table->ulid($column),
+            default => $table->unsignedBigInteger($column),
+        };
+
+        Schema::create('report_types', function (Blueprint $table) use ($users, $userColumn) {
             $table->id();
             $table->string('code')->nullable()->unique();
             $table->string('key')->unique();
@@ -32,8 +47,8 @@ return new class extends Migration
             $table->json('known_fields')->nullable();
             $table->string('status')->default('development')->index();
             $table->string('primary_source');
-            $table->foreignId('created_by')->nullable()->constrained($users)->nullOnDelete();
-            $table->foreignId('updated_by')->nullable()->constrained($users)->nullOnDelete();
+            $userColumn($table, 'created_by')->nullable()->constrained($users)->nullOnDelete();
+            $userColumn($table, 'updated_by')->nullable()->constrained($users)->nullOnDelete();
             $table->timestamp('deployed_at')->nullable();
             $table->timestamps();
             $table->softDeletes();
@@ -77,24 +92,24 @@ return new class extends Migration
             $table->unique(['report_type_id', 'key']);
         });
 
-        Schema::create('report_folders', function (Blueprint $table) use ($users) {
+        Schema::create('report_folders', function (Blueprint $table) use ($users, $userColumn) {
             $table->id();
             $table->string('code')->nullable()->unique();
             $table->string('name');
-            $table->foreignId('owner_id')->nullable()->constrained($users)->nullOnDelete();
+            $userColumn($table, 'owner_id')->nullable()->constrained($users)->nullOnDelete();
             $table->timestamps();
         });
 
-        Schema::create('report_folder_shares', function (Blueprint $table) {
+        Schema::create('report_folder_shares', function (Blueprint $table) use ($groupColumn) {
             $table->id();
             $table->foreignId('report_folder_id')->constrained()->cascadeOnDelete();
-            $table->unsignedBigInteger('role_id')->index(); // an audience group id (ReportAudience)
+            $groupColumn($table, 'role_id')->index(); // an audience group id (ReportAudience)
             $table->string('access');
             $table->timestamps();
             $table->unique(['report_folder_id', 'role_id']);
         });
 
-        Schema::create('reports', function (Blueprint $table) use ($users) {
+        Schema::create('reports', function (Blueprint $table) use ($users, $userColumn) {
             $table->id();
             $table->string('code')->nullable()->unique();
             $table->foreignId('report_type_id')->constrained();
@@ -104,17 +119,17 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->string('format')->default('tabular');
             $table->json('definition');
-            $table->foreignId('owner_id')->nullable()->constrained($users)->nullOnDelete();
+            $userColumn($table, 'owner_id')->nullable()->constrained($users)->nullOnDelete();
             $table->timestamp('last_run_at')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
 
-        Schema::create('report_subscriptions', function (Blueprint $table) use ($users) {
+        Schema::create('report_subscriptions', function (Blueprint $table) use ($users, $userColumn) {
             $table->id();
             $table->string('code')->nullable()->unique();
             $table->foreignId('report_id')->unique()->constrained('reports')->cascadeOnDelete();
-            $table->foreignId('owner_id')->nullable()->constrained($users)->nullOnDelete();
+            $userColumn($table, 'owner_id')->nullable()->constrained($users)->nullOnDelete();
             $table->string('frequency', 20);
             $table->unsignedTinyInteger('day')->nullable();
             $table->string('time', 5);
@@ -125,13 +140,13 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('report_runs', function (Blueprint $table) use ($users) {
+        Schema::create('report_runs', function (Blueprint $table) use ($users, $userColumn) {
             $table->id();
             $table->string('code')->nullable()->unique();
             $table->foreignId('report_id')->nullable()->constrained('reports')->nullOnDelete();
             $table->foreignId('report_type_id')->constrained('report_types')->cascadeOnDelete();
             $table->foreignId('report_subscription_id')->nullable()->constrained('report_subscriptions')->nullOnDelete();
-            $table->foreignId('viewer_id')->constrained($users)->cascadeOnDelete();
+            $userColumn($table, 'viewer_id')->constrained($users)->cascadeOnDelete();
             $table->string('kind', 20);
             $table->string('format', 20);
             $table->json('definition');
@@ -148,9 +163,9 @@ return new class extends Migration
             $table->index(['report_id', 'viewer_id', 'kind', 'definition_hash'], 'report_runs_reuse_index');
         });
 
-        Schema::create('report_pins', function (Blueprint $table) use ($users) {
+        Schema::create('report_pins', function (Blueprint $table) use ($users, $userColumn) {
             $table->id();
-            $table->foreignId('user_id')->constrained($users)->cascadeOnDelete();
+            $userColumn($table, 'user_id')->constrained($users)->cascadeOnDelete();
             $table->foreignId('report_id')->constrained('reports')->cascadeOnDelete();
             $table->unsignedSmallInteger('position')->default(0);
             $table->timestamps();

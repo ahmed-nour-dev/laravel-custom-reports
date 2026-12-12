@@ -56,6 +56,6 @@ final readonly class ReportRunAccess
 
     private function isViewer(ReportRun $run, Authenticatable $user): bool
     {
-        return $run->viewer_id === Users::id($user);
+        return Users::is($run->viewer_id, $user);
     }
 }
